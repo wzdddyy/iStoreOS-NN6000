@@ -7,6 +7,14 @@ config_load 'dockerd'
 # config_get daemon_ea "dockerman" daemon_ea
 _DOCKERD=/etc/init.d/dockerd
 
+fw_backend() {
+	if [ -x /usr/sbin/fw4 ] && command -v nft >/dev/null 2>&1; then
+		echo nft
+	else
+		echo iptables
+	fi
+}
+
 docker_running(){
 	docker version > /dev/null 2>&1
 	return $?
@@ -64,24 +72,24 @@ iptables_append(){
 	fi
 }
 
-init_dockerman_chain(){
+ipt_init_dockerman_chain(){
 	iptables -N DOCKER-MAN >/dev/null 2>&1
 	iptables -F DOCKER-MAN >/dev/null 2>&1
 	iptables -D DOCKER-USER -j DOCKER-MAN >/dev/null 2>&1
 	iptables -I DOCKER-USER -j DOCKER-MAN >/dev/null 2>&1
 }
 
-delete_dockerman_chain(){
+ipt_delete_dockerman_chain(){
 	iptables -D DOCKER-USER -j DOCKER-MAN >/dev/null 2>&1
 	iptables -F DOCKER-MAN >/dev/null 2>&1
 	iptables -X DOCKER-MAN >/dev/null 2>&1
 }
 
-add_allowed_interface(){
+ipt_add_allowed_interface(){
 	iptables_append DOCKER-MAN -i $1 -o docker0 -j RETURN
 }
 
-add_allowed_ports(){
+ipt_add_allowed_ports(){
 	port=$1
 	if [ "${port%/tcp}" != "$port" ]; then
 		iptables_append DOCKER-MAN -p tcp -m conntrack --ctorigdstport ${port%/tcp} --ctdir ORIGINAL -j RETURN
@@ -90,15 +98,94 @@ add_allowed_ports(){
 	fi
 }
 
+ipt_handle_allowed_interface(){
+	config_list_foreach "dockerman" "ac_allowed_interface" ipt_add_allowed_interface
+	iptables_append DOCKER-MAN -m conntrack --ctstate ESTABLISHED,RELATED -o docker0 -j RETURN >/dev/null 2>&1
+	iptables_append DOCKER-MAN -m conntrack --ctstate NEW,INVALID -o docker0 -j DROP >/dev/null 2>&1
+	iptables_append DOCKER-MAN -j RETURN >/dev/null 2>&1
+}
+
+DOCKER_MAN_TABLE=docker_man
+DOCKER_MAN_CHAIN=forward
+
+nft_rule(){
+	nft add rule ip $DOCKER_MAN_TABLE $DOCKER_MAN_CHAIN "$@" >/dev/null 2>&1
+}
+
+nft_init_dockerman_chain(){
+	iptables -S DOCKER-USER >/dev/null 2>&1 || return 0
+	nft delete table ip $DOCKER_MAN_TABLE >/dev/null 2>&1
+	nft add table ip $DOCKER_MAN_TABLE >/dev/null 2>&1
+	nft add chain ip $DOCKER_MAN_TABLE $DOCKER_MAN_CHAIN \
+		'{ type filter hook forward priority filter; policy accept; }' >/dev/null 2>&1
+}
+
+nft_delete_dockerman_chain(){
+	nft delete table ip $DOCKER_MAN_TABLE >/dev/null 2>&1
+}
+
+nft_add_allowed_interface(){
+	nft_rule iifname "$1" oifname "docker0" return
+}
+
+nft_add_allowed_ports(){
+	port=$1
+	if [ "${port%/tcp}" != "$port" ]; then
+		nft_rule meta l4proto tcp ct original proto-dst ${port%/tcp} return
+	elif [ "${port%/udp}" != "$port" ]; then
+		nft_rule meta l4proto udp ct original proto-dst ${port%/udp} return
+	fi
+}
+
+nft_handle_allowed_interface(){
+	config_list_foreach "dockerman" "ac_allowed_interface" nft_add_allowed_interface
+	nft_rule ct state established,related oifname "docker0" return
+	nft_rule ct state new,invalid oifname "docker0" drop
+	nft_rule return
+}
+
+init_dockerman_chain(){
+	if [ "$(fw_backend)" = nft ]; then
+		nft_init_dockerman_chain
+	else
+		ipt_init_dockerman_chain
+	fi
+}
+
+delete_dockerman_chain(){
+	if [ "$(fw_backend)" = nft ]; then
+		nft_delete_dockerman_chain
+	else
+		ipt_delete_dockerman_chain
+	fi
+}
+
+add_allowed_interface(){
+	if [ "$(fw_backend)" = nft ]; then
+		nft_add_allowed_interface "$1"
+	else
+		ipt_add_allowed_interface "$1"
+	fi
+}
+
+add_allowed_ports(){
+	if [ "$(fw_backend)" = nft ]; then
+		nft_add_allowed_ports "$1"
+	else
+		ipt_add_allowed_ports "$1"
+	fi
+}
+
 handle_allowed_ports(){
 	config_list_foreach "dockerman" "ac_allowed_ports" add_allowed_ports
 }
 
 handle_allowed_interface(){
-	config_list_foreach "dockerman" "ac_allowed_interface" add_allowed_interface
-	iptables_append DOCKER-MAN -m conntrack --ctstate ESTABLISHED,RELATED -o docker0 -j RETURN >/dev/null 2>&1
-	iptables_append DOCKER-MAN -m conntrack --ctstate NEW,INVALID -o docker0 -j DROP >/dev/null 2>&1
-	iptables_append DOCKER-MAN -j RETURN >/dev/null 2>&1
+	if [ "$(fw_backend)" = nft ]; then
+		nft_handle_allowed_interface
+	else
+		ipt_handle_allowed_interface
+	fi
 }
 
 start_service(){
