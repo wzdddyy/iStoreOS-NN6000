@@ -126,7 +126,7 @@ methods.get_settings = {
 					settings.runwebclient = status_data?.RunWebClient || false;
 					settings.nosnat = status_data?.NoSNAT || false;
 					settings.dns_mode = uci.get('tailscale', 'settings', 'dns_mode') || 'disabled';
-					settings.fw_mode = split(uci.get('tailscale', 'settings', 'fw_mode'),' ')[0] || 'nftables';
+					settings.fw_mode = split(uci.get('tailscale', 'settings', 'fw_mode'),' ')[0] || 'auto';
 				}
 				}
 			} catch (e) { /* ignore */ }
