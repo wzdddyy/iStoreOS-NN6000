@@ -587,11 +587,11 @@ return view.extend({
 					uci.add('tailscale', 'settings', 'settings');
 					uci.set('tailscale', 'settings', 'service_enabled', '1');
 					uci.set('tailscale', 'settings', 'fw_mode', 'auto');
-					uci.set('tailscale', 'settings', 'accept_routes', (settings_from_rpc.accept_routes ? '1' : '0'));
-					uci.set('tailscale', 'settings', 'advertise_exit_node', ((settings_from_rpc.advertise_exit_node || false) ? '1' : '0'));
+					uci.set('tailscale', 'settings', 'accept_routes', '1');
+					uci.set('tailscale', 'settings', 'advertise_exit_node', '1');
 					uci.set('tailscale', 'settings', 'advertise_routes', (settings_from_rpc.advertise_routes || []).join(', '));
 					uci.set('tailscale', 'settings', 'exit_node', settings_from_rpc.exit_node || '');
-					uci.set('tailscale', 'settings', 'exit_node_allow_lan_access', ((settings_from_rpc.exit_node_allow_lan_access || false) ? '1' : '0'));
+					uci.set('tailscale', 'settings', 'exit_node_allow_lan_access', '1');
 					uci.set('tailscale', 'settings', 'ssh', ((settings_from_rpc.ssh || false) ? '1' : '0'));
 					uci.set('tailscale', 'settings', 'shields_up', ((settings_from_rpc.shields_up || false) ? '1' : '0'));
 					uci.set('tailscale', 'settings', 'runwebclient', ((settings_from_rpc.runwebclient || false) ? '1' : '0'));
