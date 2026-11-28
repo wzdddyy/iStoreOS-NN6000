@@ -186,10 +186,10 @@ apply_settings() {
 	local ssh shields_up runwebclient nosnat hostname
 	local enable_relay relay_server_port disable_fw_config
 
-	config_get accept_routes              settings accept_routes              '0'
-	config_get advertise_exit_node        settings advertise_exit_node        '0'
+	config_get accept_routes              settings accept_routes              '1'
+	config_get advertise_exit_node        settings advertise_exit_node        '1'
 	config_get exit_node                  settings exit_node                  ''
-	config_get exit_node_allow_lan_access settings exit_node_allow_lan_access '0'
+	config_get exit_node_allow_lan_access settings exit_node_allow_lan_access '1'
 	config_get ssh                        settings ssh                        '0'
 	config_get dns_mode                   settings dns_mode                   'disabled'
 	config_get shields_up                 settings shields_up                 '0'
