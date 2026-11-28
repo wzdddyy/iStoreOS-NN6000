@@ -357,10 +357,10 @@ msgstr "伺服器回應無效。"
 
 #: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:686
 msgid ""
-"It creates the tailscale interface, adds it to a firewall zone, and "
-"sets up forwarding between LAN and Tailscale, plus Tailscale to WAN."
+"It binds the tailscale0 device to a firewall zone and sets up "
+"forwarding between LAN and Tailscale, plus Tailscale to WAN."
 msgstr ""
-"它會建立 tailscale 介面、加入防火牆區域，並設定 LAN 與 Tailscale 之間的轉送，以及 Tailscale 到 "
+"它將 tailscale0 裝置繫結到防火牆區域，並設定 LAN 與 Tailscale 之間、以及 Tailscale 到 "
 "WAN 的轉送。"
 
 #: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:278
