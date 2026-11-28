@@ -245,8 +245,8 @@ msgstr "Activar la interfaz web"
 
 #: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:76
 msgid ""
-"Enable or disable the Tailscale service. When disabled, the service "
-"will be stopped and the process will be killed."
+"Enable or disable the Tailscale service. Turning it off here stops the "
+"daemon and disables autostart; turning it back on starts it again."
 msgstr ""
 "Activa o desactiva el servicio Tailscale. Al desactivarlo, el "
 "servicio se detendrá y el proceso se finalizará."
