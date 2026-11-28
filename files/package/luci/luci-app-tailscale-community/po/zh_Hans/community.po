@@ -89,6 +89,10 @@ msgstr "另一个防火墙重新加载任务正在进行中"
 msgid "Are you sure you want to log out?"
 msgstr "您确定要登出吗？"
 
+#: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:77
+msgid "Auto"
+msgstr "自动"
+
 #: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:684
 msgid "Auto Configure Firewall"
 msgstr "自动配置防火墙"
@@ -221,9 +225,9 @@ msgstr "启用 Web 界面"
 
 #: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:76
 msgid ""
-"Enable or disable the Tailscale service. When disabled, the service "
-"will be stopped and the process will be killed."
-msgstr "启用或禁用Tailscale服务。禁用后，服务将被停止，当前进程将被终止。"
+"Enable or disable the Tailscale service. Turning it off here stops the "
+"daemon and disables autostart; turning it back on starts it again."
+msgstr "启用或禁用 Tailscale 服务。关闭后会停止守护进程并取消开机自启；重新开启即恢复运行。"
 
 #: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:87
 msgid ""
