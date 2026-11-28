@@ -89,6 +89,10 @@ msgstr ""
 msgid "Are you sure you want to log out?"
 msgstr ""
 
+#: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:77
+msgid "Auto"
+msgstr ""
+
 #: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:684
 msgid "Auto Configure Firewall"
 msgstr ""
@@ -221,8 +225,8 @@ msgstr ""
 
 #: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:76
 msgid ""
-"Enable or disable the Tailscale service. When disabled, the service "
-"will be stopped and the process will be killed."
+"Enable or disable the Tailscale service. Turning it off here stops the "
+"daemon and disables autostart; turning it back on starts it again."
 msgstr ""
 
 #: luci-app-tailscale-community/htdocs/luci-static/resources/view/tailscale.js:87
