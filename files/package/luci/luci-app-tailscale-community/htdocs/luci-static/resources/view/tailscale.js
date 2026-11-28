@@ -74,7 +74,7 @@ function unwrapRpc(res, action) {
 
 const tailscaleSettingsConf = [
 	[form.Flag, 'service_enabled', _('Enable Tailscale Service'), _('Enable or disable the Tailscale service. Turning it off here stops the daemon and disables autostart; turning it back on starts it again.'), { rmempty: false }],
-	[form.ListValue, 'fw_mode', _('Firewall Mode'), _('Select the firewall backend for Tailscale to use. Requires service restart to take effect.'), {values: ['nftables','iptables'],rmempty: false}],
+	[form.ListValue, 'fw_mode', _('Firewall Mode'), _('Select the firewall backend for Tailscale to use. Requires service restart to take effect.'), {values: [['auto', _('Auto')], ['nftables','nftables'], ['iptables','iptables']],rmempty: false}],
 	[form.Flag, 'accept_routes', _('Accept Routes'), _('Allow accepting routes announced by other nodes.'), { rmempty: false }],
 	[form.Flag, 'advertise_exit_node', _('Advertise Exit Node'), _('Declare this device as an Exit Node.'), { rmempty: false }],
 	[form.Flag, 'exit_node_allow_lan_access', _('Allow LAN Access'), _('When using the exit node, access to the local LAN is allowed.'), { rmempty: false }],
@@ -586,7 +586,7 @@ return view.extend({
 					// No existing settings found; initialize UCI with RPC settings
 					uci.add('tailscale', 'settings', 'settings');
 					uci.set('tailscale', 'settings', 'service_enabled', '1');
-					uci.set('tailscale', 'settings', 'fw_mode', 'nftables');
+					uci.set('tailscale', 'settings', 'fw_mode', 'auto');
 					uci.set('tailscale', 'settings', 'accept_routes', (settings_from_rpc.accept_routes ? '1' : '0'));
 					uci.set('tailscale', 'settings', 'advertise_exit_node', ((settings_from_rpc.advertise_exit_node || false) ? '1' : '0'));
 					uci.set('tailscale', 'settings', 'advertise_routes', (settings_from_rpc.advertise_routes || []).join(', '));
@@ -597,7 +597,7 @@ return view.extend({
 					uci.set('tailscale', 'settings', 'runwebclient', ((settings_from_rpc.runwebclient || false) ? '1' : '0'));
 					uci.set('tailscale', 'settings', 'nosnat', ((settings_from_rpc.nosnat || false) ? '1' : '0'));
 					uci.set('tailscale', 'settings', 'dns_mode', 'disabled');
-					uci.set('tailscale', 'settings', 'disable_fw_config', '0');
+					uci.set('tailscale', 'settings', 'disable_fw_config', '1');
 
 					uci.set('tailscale', 'settings', 'daemon_reduce_memory', '0');
 					uci.set('tailscale', 'settings', 'daemon_mtu', '');
@@ -689,7 +689,21 @@ return view.extend({
 		+'<br>'+_('The Tailscale to WAN forwarding is what lets clients send their internet traffic through this device as an Exit Node.')
 		+'<br>'+_('Masquerading and MSS Clamping (MTU fix) are enabled to keep connections stable.');
 		fwBtn.inputstyle = 'action';
+		const fwBtnRender = fwBtn.render;
+		fwBtn.render = function() {
+			const node = fwBtnRender.apply(this, arguments);
+			if (uci.get('tailscale', 'settings', 'disable_fw_config') !== '0') {
+				const btn = (node && node.querySelector) ? node.querySelector('button') : null;
+				if (btn) {
+					btn.disabled = true;
+					btn.classList.add('disabled');
+				}
+			}
+			return node;
+		};
 		fwBtn.onclick = function() {
+			if (uci.get('tailscale', 'settings', 'disable_fw_config') !== '0')
+				return;
 			// The button writes network/firewall UCI directly, so staged changes
 			// in the form above would be left unapplied and the user would be
 			// comparing the firewall against an old config. Ask at click time
