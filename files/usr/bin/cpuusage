@@ -1,6 +1,21 @@
 #!/bin/sh
+CACHE=/tmp/cpuusage.cache
 STATE=/tmp/cpuusage.state
-MIN_JIFFIES=1200
+MIN_JIFFIES=400
+
+now="$(date +%s 2>/dev/null)"
+case "$now" in ''|*[!0-9]*) now=0 ;; esac
+
+if [ -r "$CACHE" ]; then
+	{
+		IFS= read -r ts
+		case "$ts" in ''|*[!0-9]*) ts=0 ;; esac
+		if [ "$ts" -gt 0 ] && [ $((now - ts)) -le 15 ]; then
+			cat
+			exit 0
+		fi
+	} < "$CACHE"
+fi
 
 read_cpu() {
 	set -- $(head -n1 /proc/stat 2>/dev/null)
@@ -33,14 +48,12 @@ case "$prev_idle" in ''|*[!0-9]*) prev_idle="" ;; esac
 case "$prev_usage" in ''|*[!0-9]*) prev_usage="" ;; esac
 
 cpu_usage=""
-sampled=0
 if [ -n "$prev_total" ] && [ -n "$prev_idle" ] &&
    [ "$cur_total" -gt "$prev_total" ] && [ "$cur_idle" -ge "$prev_idle" ]; then
 	total_diff=$((cur_total - prev_total))
 	idle_diff=$((cur_idle - prev_idle))
 	if [ "$total_diff" -ge "$MIN_JIFFIES" ]; then
 		cpu_usage=$(( (100 * (total_diff - idle_diff)) / total_diff ))
-		sampled=1
 	fi
 fi
 
@@ -49,7 +62,6 @@ if [ -z "$cpu_usage" ]; then
 		cpu_usage=$prev_usage
 	elif [ "$cur_total" -gt 0 ]; then
 		cpu_usage=$(( (100 * (cur_total - cur_idle)) / cur_total ))
-		sampled=1
 	else
 		cpu_usage=0
 	fi
@@ -58,26 +70,4 @@ fi
 [ "$cpu_usage" -gt 100 ] && cpu_usage=100
 [ "$cpu_usage" -lt 0 ] && cpu_usage=0
 
-if [ "$sampled" -eq 1 ]; then
-	printf '%s %s %s\n' "$cur_total" "$cur_idle" "$cpu_usage" > "$STATE.new" 2>/dev/null &&
-		mv -f "$STATE.new" "$STATE" 2>/dev/null
-fi
-
-nss_load="$(awk 'NR == 6 { print $2; exit }' /sys/kernel/debug/qca-nss-drv/stats/cpu_load_ubi 2>/dev/null)"
-
-ecm_sessions="$(cat /sys/kernel/debug/ecm/ecm_db/connection_count_simple 2>/dev/null | awk '
-{
-    for (i = 1; i < NF; i += 2) {
-        if ($i == "tcp")        tcp = $(i + 1)
-        else if ($i == "udp")   udp = $(i + 1)
-        else if ($i == "other") other = $(i + 1)
-        else if ($i == "total") total = $(i + 1)
-    }
-    if (total != "") printf "%s (TCP %s / UDP %s / Other %s)", total, tcp, udp, other
-}')"
-
-output="CPU ${cpu_usage}%"
-[ -n "$nss_load" ] && output="$output · NSS Load ${nss_load}"
-[ -n "$ecm_sessions" ] && output="$output · ECM Sessions ${ecm_sessions}"
-
-printf "%s" "$output"
+printf 'CPU %s%%' "$cpu_usage"

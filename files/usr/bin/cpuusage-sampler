@@ -1,0 +1,66 @@
+#!/bin/sh
+CACHE=/tmp/cpuusage.cache
+STATE=/tmp/cpuusage.state
+
+read_cpu() {
+	set -- $(head -n1 /proc/stat 2>/dev/null)
+	total=0
+	idle=0
+	idx=0
+	for v in "$@"; do
+		idx=$((idx + 1))
+		[ "$idx" -eq 1 ] && continue
+		[ "$idx" -gt 9 ] && break
+		total=$((total + v))
+		if [ "$idx" -eq 5 ] || [ "$idx" -eq 6 ]; then
+			idle=$((idle + v))
+		fi
+	done
+}
+
+read_cpu
+last_total=$total
+last_idle=$idle
+
+while true; do
+	sleep 2
+
+	read_cpu
+	cur_total=$total
+	cur_idle=$idle
+
+	total_diff=$((cur_total - last_total))
+	idle_diff=$((cur_idle - last_idle))
+	last_total=$cur_total
+	last_idle=$cur_idle
+
+	if [ "$total_diff" -gt 0 ] && [ "$idle_diff" -ge 0 ]; then
+		cpu_usage=$(( (100 * (total_diff - idle_diff)) / total_diff ))
+	else
+		cpu_usage=0
+	fi
+	[ "$cpu_usage" -gt 100 ] && cpu_usage=100
+	[ "$cpu_usage" -lt 0 ] && cpu_usage=0
+
+	nss_load="$(awk 'NR == 6 { print $2; exit }' /sys/kernel/debug/qca-nss-drv/stats/cpu_load_ubi 2>/dev/null)"
+
+	ecm_sessions="$(cat /sys/kernel/debug/ecm/ecm_db/connection_count_simple 2>/dev/null | awk '
+	{
+	    for (i = 1; i < NF; i += 2) {
+	        if ($i == "tcp")        tcp = $(i + 1)
+	        else if ($i == "udp")   udp = $(i + 1)
+	        else if ($i == "other") other = $(i + 1)
+	        else if ($i == "total") total = $(i + 1)
+	    }
+	    if (total != "") printf "%s (TCP %s / UDP %s / Other %s)", total, tcp, udp, other
+	}')"
+
+	output="CPU ${cpu_usage}%"
+	[ -n "$nss_load" ] && output="$output · NSS Load ${nss_load}"
+	[ -n "$ecm_sessions" ] && output="$output · ECM Sessions ${ecm_sessions}"
+
+	printf '%s\n%s\n' "$(date +%s)" "$output" > "$CACHE.new" 2>/dev/null &&
+		mv -f "$CACHE.new" "$CACHE" 2>/dev/null
+	printf '%s %s %s\n' "$cur_total" "$cur_idle" "$cpu_usage" > "$STATE.new" 2>/dev/null &&
+		mv -f "$STATE.new" "$STATE" 2>/dev/null
+done
