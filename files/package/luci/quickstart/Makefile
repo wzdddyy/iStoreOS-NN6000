@@ -10,18 +10,25 @@ include $(TOPDIR)/rules.mk
 PKG_ARCH_quickstart:=$(ARCH)
 
 PKG_NAME:=quickstart
-PKG_VERSION:=0.13.0
+PKG_VERSION:=0.18.0
 PKG_RELEASE:=1
 PKG_SOURCE:=$(PKG_NAME)-binary-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://github.com/linkease/istore-packages/releases/download/prebuilt/
-PKG_HASH:=40eeaba1fbb4cfb732cb5c4759103d9307cb46b83f98b4514934d3e13e8c945b
+PKG_SOURCE_URL:=https://github.com/istoreos/quickstart/releases/download/v$(PKG_VERSION)/
+PKG_HASH:=a5150f21a1aaff485122761e0504f10a7f6cb367be3bc5907d42606876dc7f76
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-binary-$(PKG_VERSION)
+
+ifeq ($(CONFIG_USE_APK),y)
+PKG_VERSION:=$(subst -rc,_rc,$(PKG_VERSION))
+endif
 
 PKG_BUILD_PARALLEL:=1
 PKG_USE_MIPS16:=0
 
 include $(INCLUDE_DIR)/package.mk
+
+# Runtime manifests cover these prebuilt bytes; do not strip them again.
+RSTRIP:=:
 
 define Package/$(PKG_NAME)
 	SECTION:=net
@@ -39,6 +46,23 @@ endef
 
 define Package/$(PKG_NAME)/conffiles
 /etc/config/quickstart
+/etc/quickstart/home-layout.json
+/etc/quickstart/home-layout.json.bak
+/etc/quickstart/home-layout.json.damaged
+/etc/quickstart/home-layout.json.bak.damaged
+/etc/quickstart/home-launcher.json
+/etc/quickstart/home-launcher.json.bak
+/etc/quickstart/home-launcher.json.damaged
+/etc/quickstart/home-launcher.json.bak.damaged
+/etc/quickstart/device-classifications.json
+/etc/quickstart/device-profiles.json
+/etc/quickstart/manual-devices.json
+/etc/quickstart/device-groups.json
+/etc/quickstart/traffic-insights.json
+/etc/quickstart/device-policy-effects-v1.json
+/etc/quickstart/task-transactions-v1.json
+/etc/quickstart/lan-device-model-v1.json
+/etc/quickstart/network-audit.json
 endef
 
 define Package/$(PKG_NAME)/postinst
@@ -50,6 +74,7 @@ if [ -z "$${IPKG_INSTROOT}" ]; then
 	fi
 	exit 0
 fi
+exit 0
 endef
 
 define Build/Configure
@@ -59,19 +84,23 @@ define Build/Compile
 endef
 
 define Package/$(PKG_NAME)/install
-	$(INSTALL_DIR) $(1)/usr/sbin $(1)/etc/init.d $(1)/etc/uci-defaults $(1)/etc/hotplug.d/block $(1)/etc/config $(1)/usr/libexec/quickstart
+	$(INSTALL_DIR) $(1)/usr/sbin $(1)/etc/init.d $(1)/etc/uci-defaults $(1)/etc/hotplug.d/block $(1)/etc/config $(1)/etc/quickstart $(1)/usr/libexec/quickstart
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/quickstart.$(PKG_ARCH_quickstart) $(1)/usr/sbin/quickstart
 	$(INSTALL_BIN) ./files/quickstart.init $(1)/etc/init.d/quickstart
 	$(INSTALL_BIN) ./files/quickstart.uci-default $(1)/etc/uci-defaults/09-quickstart
 	$(INSTALL_BIN) ./files/quickstart.hotplug $(1)/etc/hotplug.d/block/09-quickstart
 	$(INSTALL_CONF) ./files/quickstart.config $(1)/etc/config/quickstart
+	$(INSTALL_CONF) ./files/home-launcher.json $(1)/etc/quickstart/home-launcher.json
 	$(INSTALL_BIN) ./files/dhcpvalid.sh $(1)/usr/libexec/quickstart/dhcpvalid.sh
 	$(INSTALL_BIN) ./files/startdhns.init $(1)/etc/init.d/startdhns
 	$(LN) /usr/sbin/quickstart $(1)/usr/sbin/startdhns
 	$(INSTALL_DIR) $(1)/etc/hotplug.d/iface
 	$(INSTALL_BIN) ./files/startdhns.hotplug $(1)/etc/hotplug.d/iface/21-startdhns
 	$(INSTALL_DIR) $(1)/usr/share/quickstart
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/MANIFEST $(1)/usr/share/quickstart/MANIFEST
 	$(INSTALL_DATA) ./files/manuf $(1)/usr/share/quickstart/manuf
+	$(INSTALL_DIR) $(1)/lib/upgrade/keep.d
+	$(INSTALL_DATA) ./files/quickstart.keep $(1)/lib/upgrade/keep.d/quickstart
 endef
 
 $(eval $(call BuildPackage,$(PKG_NAME)))
