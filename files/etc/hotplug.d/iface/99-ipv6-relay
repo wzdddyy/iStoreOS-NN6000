@@ -34,13 +34,14 @@ is_server() {
 		[ "$(uci -q get dhcp.lan.dhcpv6)" = "server" ] &&
 		[ -z "$(uci -q get dhcp.lan.ndp)" ] &&
 		[ "$(uci -q get dhcp.lan.ra_slaac)" = "1" ] &&
-		[ "$(uci -q get network.lan.ip6assign)" = "60" ] &&
+		[ "$(uci -q get network.lan.ip6assign)" = "64" ] &&
 		[ -z "$(uci -q get network.wan.ipv6)" ] &&
 		[ -z "$(uci -q get network.lan.ipv6)" ]
 }
 
 wan_proto=$(uci -q get network.wan.proto)
-old_assign=$(uci -q get network.lan.ip6assign)
+state=/tmp/.ipv6-relay.mode
+old_mode=$(cat "$state" 2>/dev/null)
 
 if [ "$wan_proto" = "dhcp" ]; then
 	is_relay && exit 0
@@ -60,7 +61,7 @@ else
 	is_server && exit 0
 	uci -q delete network.wan.ipv6
 	uci -q delete network.lan.ipv6
-	uci set network.lan.ip6assign='60'
+	uci set network.lan.ip6assign='64'
 	uci -q delete dhcp.wan.master
 	uci -q delete dhcp.wan.ra
 	uci -q delete dhcp.wan.dhcpv6
@@ -81,10 +82,10 @@ if [ $rc1 -ne 0 ] || [ $rc2 -ne 0 ]; then
 	exit 1
 fi
 
-new_assign=$(uci -q get network.lan.ip6assign)
-if [ "$old_assign" != "$new_assign" ]; then
-	logger -t ipv6-relay "ip6assign ${old_assign:-unset} -> $new_assign, reconfiguring lan"
+if [ "$old_mode" != "$mode" ]; then
+	logger -t ipv6-relay "mode ${old_mode:-unset} -> $mode, reconfiguring lan"
 	ifup lan || logger -t ipv6-relay "ifup lan failed"
+	echo "$mode" > "$state"
 fi
 
 /etc/init.d/odhcpd restart || logger -t ipv6-relay "odhcpd restart failed"

@@ -18,7 +18,7 @@ if [ "$wan_proto" = "dhcp" ]; then
 else
     uci -q delete network.wan.ipv6
     uci -q delete network.lan.ipv6
-    uci set network.lan.ip6assign='60'
+    uci set network.lan.ip6assign='64'
     uci -q delete dhcp.wan.master
     uci -q delete dhcp.wan.ra
     uci -q delete dhcp.wan.dhcpv6
