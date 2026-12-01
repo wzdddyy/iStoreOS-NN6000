@@ -8,3 +8,7 @@
 .container .table-wrapper .table-row[data-v-b7e9dfd4]{border-bottom-color:var(--border-color)}
 .container .table-wrapper .table-row[data-v-b7e9dfd4]:hover{background-color:rgba(127,127,127,.12)}
 .container .table-wrapper .add-row[data-v-b7e9dfd4]:hover{background-color:rgba(59,130,246,.16)}
+
+/* Argon 3.x 全局给 button 设 height:2.5rem，会压扁 quickstart 内的按钮导致端口信息被裁切 */
+.ordered-home button,.network-dialog button{height:auto}
+
