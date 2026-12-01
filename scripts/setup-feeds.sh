@@ -19,7 +19,9 @@ rm -rf feeds/luci/applications/luci-app-dockerman \
 	feeds/luci/applications/luci-app-hd-idle \
 	feeds/luci/applications/luci-app-samba4 \
 	feeds/luci/applications/luci-app-smartdns \
-	feeds/luci/applications/luci-app-adguardhome
+	feeds/luci/applications/luci-app-adguardhome \
+	feeds/luci/themes/luci-theme-argon \
+	feeds/luci/applications/luci-app-argon-config
 rm -rf feeds/packages/net/smartdns feeds/packages/net/tailscale feeds/packages/lang/golang/golang1.26
 
 rm -rf feeds/packages/lang/golang/golang1.27
@@ -44,6 +46,16 @@ GIT_TERMINAL_PROMPT=0 git clone --depth 1 \
 	https://github.com/wzdddyy/luci-app-wzupdate.git \
 	package/luci/luci-app-wzupdate
 rm -rf package/luci/luci-app-wzupdate/.git package/luci/luci-app-wzupdate/.github
+
+rm -rf package/luci/luci-theme-argon
+GIT_TERMINAL_PROMPT=0 git clone --depth 1 \
+	https://github.com/jerrykuku/luci-theme-argon.git \
+	package/luci/luci-theme-argon
+rm -rf package/luci/luci-theme-argon/.git package/luci/luci-theme-argon/.github
+
+rm -rf package/luci/luci-app-argon-config
+cp -r package/luci/luci-theme-argon/compat/luci-app-argon-config \
+      package/luci/luci-app-argon-config
 
 for p in "$REPO_DIR"/patches/*.patch; do
 	patch -p1 -i "$p"
