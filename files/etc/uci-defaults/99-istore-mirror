@@ -1,0 +1,7 @@
+#!/bin/sh
+# iStore 商店的 is-opkg 自动回落到国内主站 istore.istoreos.com（实测 ~1.6MB/s）。
+# 如需恢复镜像，删除 /etc/hosts 中对应行后重启 dnsmasq 即可。
+grep -q '[[:space:]]repo\.istoreos\.com' /etc/hosts 2>/dev/null || \
+	echo '127.0.0.1 repo.istoreos.com' >>/etc/hosts
+
+exit 0
