@@ -6,8 +6,15 @@ fi
 
 uci set argon.@global[0].primary='#28a745'
 uci set argon.@global[0].dark_primary='#4A6B5D'
+uci set argon.@global[0].blur='10'
+uci set argon.@global[0].blur_dark='10'
 uci set argon.@global[0].transparency='0.3'
 uci set argon.@global[0].transparency_dark='0.3'
 uci set argon.@global[0].mode='dark'
-uci set argon.@global[0].bing_background='1'
+uci set argon.@global[0].online_wallpaper='bing'
+uci set argon.@global[0].dark_primary_mode='auto'
+uci set argon.@global[0].dark_glass_mode='inherit'
+uci set argon.@global[0].login_style='centered'
+uci set argon.@global[0].main_background='1'
+uci set argon.@global[0].main_glass='1'
 uci commit argon
