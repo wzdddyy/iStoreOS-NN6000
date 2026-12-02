@@ -1,0 +1,48 @@
+
+config smartdns
+	option enabled '0'
+	option port '53'
+	option auto_set_dnsmasq '1'
+	option tcp_server '1'
+	option tls_server '0'
+	option doh_server '0'
+	option ipv6_server '1'
+	option bind_device '0'
+	option dualstack_ip_selection '1'
+	option serve_expired '1'
+	option cache_persist '0'
+	option resolve_local_hostnames '1'
+	option force_https_soa '1'
+	option rr_ttl_min '60'
+	option seconddns_port '6553'
+	option seconddns_tcp_server '1'
+	option log_output_mode 'file'
+	option speed_check_mode 'tcp:443,tcp:80,ping'
+	option response_mode 'first-ping'
+	option prefetch_domain '1'
+	option cache_size '32768'
+	option rr_ttl_max '600'
+
+config domain-rule
+
+config client-rule
+	option enabled '0'
+	option dualstack_ip_selection '1'
+	option force_https_soa '1'
+
+config ip-rule
+
+config server
+	option enabled '1'
+	option name 'AliDoH'
+	option ip 'https://223.5.5.5/dns-query'
+	option type 'https'
+	option host_name 'dns.alidns.com'
+
+config server
+	option enabled '1'
+	option name 'DNSPod'
+	option ip 'https://120.53.53.53/dns-query'
+	option type 'https'
+	option host_name 'doh.pub'
+
