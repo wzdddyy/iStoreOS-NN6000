@@ -1,7 +1,7 @@
 ## iStoreOS for Link NN6000 (v1 / v2)
 
 基于 [iStoreOS](https://github.com/istoreos) `25.12` 分支，适配 **Link NN6000 系列（IPQ6000，eMMC）** 
-内核分区 12m，带满血NSS驱动。
+内核分区 12m，带满血NSS驱动。固件支持在线更新。
 
 ## 推荐分区
 
